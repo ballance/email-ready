@@ -80,7 +80,8 @@ def validate_domain(domain: str) -> bool:
 
     # SECURITY FIX: Replace regex with character-by-character validation to prevent ReDoS
     # Check for valid characters without regex to avoid catastrophic backtracking
-    allowed_chars = set('abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.-')
+    # Underscore is required for service labels (_dmarc, _mta-sts, _smtp._tls, _domainkey, _bimi)
+    allowed_chars = set('abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.-_')
     if not all(c in allowed_chars for c in domain):
         return False
 
@@ -98,8 +99,8 @@ def validate_domain(domain: str) -> bool:
             return False
         if label.startswith('-') or label.endswith('-'):
             return False
-        # Labels must start with alphanumeric
-        if not label[0].isalnum():
+        # Labels must start with alphanumeric, or underscore for service labels
+        if not (label[0].isalnum() or label[0] == '_'):
             return False
 
     # Prevent localhost and private domains
